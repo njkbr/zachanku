@@ -2,7 +2,8 @@
 """Сборка сайта бег#заЧанку в папку dist/.
 
   python build.py              — боевая сборка (черновики draft: true не попадают на сайт)
-  python build.py --drafts     — вместе с черновиками, для проверки
+  python build.py --drafts     — вместе с черновиками и отложенными статьями, для проверки
+  Статья с датой в будущем ждет 10:00 МСК дня даты (или времени из строки publish: ГГГГ-ММ-ДД ЧЧ:ММ).
   python build.py --artifact   — превью в dist-artifact/: с черновиками и примером анонса
 
 Зависимости: pip install markdown beautifulsoup4 pillow
@@ -94,6 +95,14 @@ def load_posts():
         if meta["draft"] and not DRAFTS:
             continue
         meta["date"] = dt.date.fromisoformat(meta["date"])
+        # Отложенная публикация: статья выходит в день даты в 10:00 МСК
+        # или в момент из строки «publish: ГГГГ-ММ-ДД ЧЧ:ММ» (тоже МСК).
+        pub = meta.get("publish")
+        pub = (dt.datetime.strptime(pub, "%Y-%m-%d %H:%M") if pub
+               else dt.datetime.combine(meta["date"], dt.time(10, 0))).replace(tzinfo=MSK)
+        if pub > NOW and not DRAFTS:
+            print(f"[блог] {meta.get('slug', f.stem)}: отложена до {pub:%d.%m.%Y %H:%M} МСК")
+            continue
         meta["tags"] = [t.strip() for t in meta.get("tags", "").split(",") if t.strip()]
         body = m.group(2)
         meta["html"] = markdown.markdown(body, extensions=["extra", "sane_lists"])

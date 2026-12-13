@@ -6,14 +6,14 @@
 Если статьи на сайте ещё нет, она будет опубликована при следующей сборке (раз в 15 минут).
 
 Какие статьи уже опубликованы, хранится в data/posted.json,
-поэтому каждая статья уходит в канал один раз. Черновики (draft: true) не публикуются.
+поэтому каждая статья уходит в канал один раз. Черновики (draft: true) и отложенные статьи не публикуются.
 Токен бота берётся из секрета GitHub TELEGRAM_BOT_TOKEN; без токена скрипт ничего не делает.
 Бот должен быть администратором канала с правом «Публикация сообщений».
 
 Запуск:  python scripts/post_telegram.py            — опубликовать новые статьи
          python scripts/post_telegram.py --dry-run  — только показать, что будет опубликовано
 """
-import html, json, os, pathlib, re, sys, urllib.request, uuid
+import datetime as dt, html, json, os, pathlib, re, sys, urllib.request, uuid
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CFG = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
@@ -21,6 +21,7 @@ SITE = CFG["site_url"].rstrip("/")
 POSTED = ROOT / "data" / "posted.json"
 PHOTO = ROOT / "dist" / "og.png"
 DRY = "--dry-run" in sys.argv
+MSK = dt.timezone(dt.timedelta(hours=3))
 
 
 def posts():
@@ -35,6 +36,10 @@ def posts():
                 k, v = line.split(":", 1)
                 meta[k.strip()] = v.strip()
         if meta.get("draft", "false").lower() == "true":
+            continue
+        # Отложенные статьи (дата в будущем) не трогаем: правило то же, что в build.py.
+        pub = meta.get("publish") or f"{meta['date']} 10:00"
+        if dt.datetime.strptime(pub, "%Y-%m-%d %H:%M").replace(tzinfo=MSK) > dt.datetime.now(MSK):
             continue
         out.append(meta)
     return sorted(out, key=lambda p: p["date"])
