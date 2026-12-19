@@ -1,0 +1,13 @@
+{
+  "run": "2026-12-24T20:00",
+  "temp": 1,
+  "feels": -2,
+  "precip_prob": 24,
+  "precip_mm": 0.0,
+  "snow_cm": 0.0,
+  "wind": 3,
+  "code": 3,
+  "text": "пасмурно",
+  "updated": "2026-12-19T21:55",
+  "tips": []
+}
