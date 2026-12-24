@@ -1,12 +1,10 @@
 {
-  "week": "2026-12-24",
+  "week": "2026-12-31",
   "announce_id": null,
   "thursday_id": null,
-  "cancel_id": 53,
+  "cancel_id": null,
   "skip_announce": false,
-  "reminded": [
-    "wed"
-  ],
+  "reminded": [],
   "asked_danger": false,
   "offset": 130873886
 }
