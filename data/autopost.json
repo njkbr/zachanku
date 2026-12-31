@@ -1,7 +1,7 @@
 {
   "week": "2026-12-31",
   "announce_id": 54,
-  "thursday_id": null,
+  "thursday_id": 55,
   "cancel_id": null,
   "skip_announce": false,
   "reminded": [
